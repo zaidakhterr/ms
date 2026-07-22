@@ -57,6 +57,19 @@ describe('ms(string)', () => {
     expect(Number.isNaN(ms('ms'))).toBe(true);
   });
 
+  it('should honor strict parsing options', () => {
+    // @ts-expect-error - Unsupported units are intentionally tested at runtime.
+    expect(Number.isNaN(ms('2 blinks'))).toBe(true);
+    expect(() => {
+      // @ts-expect-error - Unsupported units are intentionally tested at runtime.
+      ms('2 blinks', { strict: true });
+    }).toThrow(RangeError);
+    expect(() => {
+      // @ts-expect-error - Malformed input is intentionally tested at runtime.
+      ms('10-.5', { strict: true });
+    }).not.toThrow();
+  });
+
   it('should be case-insensitive', () => {
     expect(ms('1.5H')).toBe(5400000);
   });
