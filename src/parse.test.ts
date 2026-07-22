@@ -54,6 +54,17 @@ describe('parse(string)', () => {
     expect(Number.isNaN(parse('foo'))).toBe(true);
   });
 
+  it('should optionally throw for unsupported alphabetic units', () => {
+    expect(Number.isNaN(parse('10 fortnights'))).toBe(true);
+    expect(() => parse('10 fortnights', { strict: true })).toThrow(
+      new RangeError(
+        'Unknown unit "fortnights" provided to ms.parse(). value="10 fortnights"',
+      ),
+    );
+    expect(() => parse('10-.5fortnights', { strict: true })).not.toThrow();
+    expect(Number.isNaN(parse('10-.5fortnights', { strict: true }))).toBe(true);
+  });
+
   it('should be case-insensitive', () => {
     expect(parse('53 YeArS')).toBe(1672552800000);
     expect(parse('53 WeEkS')).toBe(32054400000);

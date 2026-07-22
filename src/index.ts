@@ -38,6 +38,13 @@ interface Options {
   long?: boolean;
 }
 
+export interface ParseOptions {
+  /**
+   * Throw a `RangeError` for unsupported alphabetic units. Defaults to `false`.
+   */
+  strict?: boolean;
+}
+
 /**
  * Parse or format the given value.
  *
@@ -45,16 +52,16 @@ interface Options {
  * @param options - Options for the conversion
  * @throws Error if `value` is not a non-empty string or a number
  */
-export function ms(value: StringValue, options?: Options): number;
+export function ms(value: StringValue, options?: ParseOptions): number;
 export function ms(value: number, options?: Options): string;
 export function ms(
   value: StringValue | number,
-  options?: Options,
+  options?: Options | ParseOptions,
 ): number | string {
   if (typeof value === 'string') {
-    return parse(value);
+    return parse(value, options as ParseOptions | undefined);
   } else if (typeof value === 'number') {
-    return format(value, options);
+    return format(value, options as Options | undefined);
   }
   throw new Error(
     `Value provided to ms() must be a string or number. value=${JSON.stringify(value)}`,
@@ -65,19 +72,19 @@ export function ms(
  * Parse the given string and return milliseconds.
  *
  * @param str - A string to parse to milliseconds
+ * @param options - Options for parsing
  * @returns The parsed value in milliseconds, or `NaN` if the string can't be
  * parsed
+ * @throws RangeError if `options.strict` is true and the string contains an
+ * unsupported alphabetic unit
  */
-export function parse(str: string): number {
+export function parse(str: string, options?: ParseOptions): number {
   if (typeof str !== 'string' || str.length === 0 || str.length > 100) {
     throw new Error(
       `Value provided to ms.parse() must be a string with length between 1 and 99. value=${JSON.stringify(str)}`,
     );
   }
-  const match =
-    /^(?<value>-?\d*\.?\d+) *(?<unit>milliseconds?|msecs?|ms|seconds?|secs?|s|minutes?|mins?|m|hours?|hrs?|h|days?|d|weeks?|w|months?|mo|years?|yrs?|y)?$/i.exec(
-      str,
-    );
+  const match = /^(?<value>-?\d*\.?\d+) *(?<unit>[a-z]+)?$/i.exec(str);
 
   if (!match?.groups) {
     return NaN;
@@ -139,10 +146,12 @@ export function parse(str: string): number {
     case 'ms':
       return n;
     default:
-      matchUnit satisfies never;
-      throw new Error(
-        `Unknown unit "${matchUnit}" provided to ms.parse(). value=${JSON.stringify(str)}`,
-      );
+      if (options?.strict) {
+        throw new RangeError(
+          `Unknown unit "${unit}" provided to ms.parse(). value=${JSON.stringify(str)}`,
+        );
+      }
+      return NaN;
   }
 }
 
