@@ -36,6 +36,15 @@ describe('parseStrict(string)', () => {
     expect(parseStrict('100ms')).toBe(100);
   });
 
+  it('should convert microseconds to ms', () => {
+    expect(parseStrict('250us')).toBe(0.25);
+    expect(parseStrict('250µs')).toBe(0.25);
+    expect(parseStrict('250μs')).toBe(0.25);
+    expect(parseStrict('1 microsecond')).toBe(0.001);
+    expect(parseStrict('250 microseconds')).toBe(0.25);
+    expect(parseStrict('250 MICROSECONDS')).toBe(0.25);
+  });
+
   it('should convert mo to ms', () => {
     expect(parseStrict('1mo')).toBe(2629800000);
   });
