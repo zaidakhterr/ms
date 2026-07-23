@@ -57,6 +57,20 @@ describe('ms(string)', () => {
     expect(Number.isNaN(ms('ms'))).toBe(true);
   });
 
+  it('should honor strict parsing options', () => {
+    expect(() => {
+      // @ts-expect-error - Unknown units are rejected by StringValue.
+      ms('2 fortnights', { strict: true });
+    }).toThrow(RangeError);
+    expect(() => {
+      // @ts-expect-error - Unknown units are rejected by StringValue.
+      ms('2 fortnights', { strict: true });
+    }).toThrow(/Unknown unit "fortnights"/);
+
+    // @ts-expect-error - Structurally malformed values are rejected by StringValue.
+    expect(Number.isNaN(ms('10-.5', { strict: true }))).toBe(true);
+  });
+
   it('should be case-insensitive', () => {
     expect(ms('1.5H')).toBe(5400000);
   });
