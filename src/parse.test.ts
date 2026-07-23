@@ -52,6 +52,26 @@ describe('parse(string)', () => {
     expect(Number.isNaN(parse('☃'))).toBe(true);
     expect(Number.isNaN(parse('10-.5'))).toBe(true);
     expect(Number.isNaN(parse('foo'))).toBe(true);
+    expect(Number.isNaN(parse('1 fortnight'))).toBe(true);
+  });
+
+  it('should throw a RangeError for an unknown unit in strict mode', () => {
+    expect(() => parse('1 fortnight', { strict: true })).toThrow(RangeError);
+    expect(() => parse('1 fortnight', { strict: true })).toThrow(
+      /Unknown unit "fortnight"/,
+    );
+    expect(() => parse('-.5 LIGHTYEARS', { strict: true })).toThrow(
+      /Unknown unit "LIGHTYEARS"/,
+    );
+  });
+
+  it('should parse valid input normally in strict mode', () => {
+    expect(parse('-1.5 hours', { strict: true })).toBe(-5400000);
+  });
+
+  it('should return NaN for structurally malformed input in strict mode', () => {
+    expect(Number.isNaN(parse('10-.5', { strict: true }))).toBe(true);
+    expect(Number.isNaN(parse('foo', { strict: true }))).toBe(true);
   });
 
   it('should be case-insensitive', () => {
