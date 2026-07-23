@@ -16,6 +16,14 @@ describe('format(number, { long: true })', () => {
     expect(format(-500, { long: true })).toBe('-500 ms');
   });
 
+  it('should support microseconds', () => {
+    expect(format(0.25, { long: true })).toBe('250 microseconds');
+    expect(format(0.001, { long: true })).toBe('1 microsecond');
+    expect(format(-0.001, { long: true })).toBe('-1 microsecond');
+    expect(format(0.0004, { long: true })).toBe('0 microseconds');
+    expect(format(0, { long: true })).toBe('0 ms');
+  });
+
   it('should support seconds', () => {
     expect(format(1000, { long: true })).toBe('1 second');
     expect(format(1200, { long: true })).toBe('1 second');
@@ -134,6 +142,14 @@ describe('format(number)', () => {
     expect(format(500)).toBe('500ms');
 
     expect(format(-500)).toBe('-500ms');
+  });
+
+  it('should support microseconds', () => {
+    expect(format(0.25)).toBe('250µs');
+    expect(format(0.2504)).toBe('250µs');
+    expect(format(0.2505)).toBe('251µs');
+    expect(format(-0.25)).toBe('-250µs');
+    expect(format(0)).toBe('0ms');
   });
 
   it('should support seconds', () => {

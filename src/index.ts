@@ -1,4 +1,5 @@
 const s = 1000;
+const us = 1 / 1000;
 const m = s * 60;
 const h = m * 60;
 const d = h * 24;
@@ -14,6 +15,7 @@ type Hours = 'hours' | 'hour' | 'hrs' | 'hr' | 'h';
 type Minutes = 'minutes' | 'minute' | 'mins' | 'min' | 'm';
 type Seconds = 'seconds' | 'second' | 'secs' | 'sec' | 's';
 type Milliseconds = 'milliseconds' | 'millisecond' | 'msecs' | 'msec' | 'ms';
+type Microseconds = 'microseconds' | 'microsecond' | 'us' | 'µs' | 'μs';
 type Unit =
   | Years
   | Months
@@ -22,7 +24,8 @@ type Unit =
   | Hours
   | Minutes
   | Seconds
-  | Milliseconds;
+  | Milliseconds
+  | Microseconds;
 
 type UnitAnyCase = Capitalize<Unit> | Uppercase<Unit> | Unit;
 
@@ -75,7 +78,7 @@ export function parse(str: string): number {
     );
   }
   const match =
-    /^(?<value>-?\d*\.?\d+) *(?<unit>milliseconds?|msecs?|ms|seconds?|secs?|s|minutes?|mins?|m|hours?|hrs?|h|days?|d|weeks?|w|months?|mo|years?|yrs?|y)?$/i.exec(
+    /^(?<value>-?\d*\.?\d+) *(?<unit>microseconds?|us|µs|μs|milliseconds?|msecs?|ms|seconds?|secs?|s|minutes?|mins?|m|hours?|hrs?|h|days?|d|weeks?|w|months?|mo|years?|yrs?|y)?$/i.exec(
       str,
     );
 
@@ -138,6 +141,12 @@ export function parse(str: string): number {
     case 'msec':
     case 'ms':
       return n;
+    case 'microseconds':
+    case 'microsecond':
+    case 'us':
+    case 'µs':
+    case 'μs':
+      return n * us;
     default:
       matchUnit satisfies never;
       throw new Error(
@@ -183,6 +192,9 @@ function fmtShort(ms: number): StringValue {
   if (msAbs >= s) {
     return `${Math.round(ms / s)}s`;
   }
+  if (ms !== 0 && msAbs < 1) {
+    return `${Math.round(ms / us)}µs`;
+  }
   return `${ms}ms`;
 }
 
@@ -211,6 +223,10 @@ function fmtLong(ms: number): StringValue {
   }
   if (msAbs >= s) {
     return plural(ms, msAbs, s, 'second');
+  }
+  if (ms !== 0 && msAbs < 1) {
+    const microseconds = Math.round(ms / us);
+    return `${microseconds} microsecond${Math.abs(microseconds) === 1 ? '' : 's'}` as StringValue;
   }
   return `${ms} ms`;
 }

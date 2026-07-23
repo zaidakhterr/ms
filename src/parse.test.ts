@@ -36,6 +36,14 @@ describe('parse(string)', () => {
     expect(parse('100ms')).toBe(100);
   });
 
+  it('should convert microseconds to ms', () => {
+    expect(parse('250us')).toBe(0.25);
+    expect(parse('250µs')).toBe(0.25);
+    expect(parse('250μs')).toBe(0.25);
+    expect(parse('250 microsecond')).toBe(0.25);
+    expect(parse('250 MICROSECONDS')).toBe(0.25);
+  });
+
   it('should convert y to ms', () => {
     expect(parse('1y')).toBe(31557600000);
   });
