@@ -57,6 +57,13 @@ describe('ms(string)', () => {
     expect(Number.isNaN(ms('ms'))).toBe(true);
   });
 
+  it('should honor strict parsing for string values', () => {
+    expect(() =>
+      // @ts-expect-error - unknown units are intentionally tested at runtime
+      ms('2 fortnights', { strict: true }),
+    ).toThrow(/Unknown unit "fortnights"/);
+  });
+
   it('should be case-insensitive', () => {
     expect(ms('1.5H')).toBe(5400000);
   });
