@@ -64,6 +64,20 @@ These formats can be lowercase (`minutes`), uppercase (`MINUTES`), or capitalize
 
 If no unit is passed (`2`), the unit will default to `Milliseconds`.  Fractional input values like `0.5m`, `-0.5m`, `.5m`, and `-.5m` are supported.
 
+By default, malformed values and unsupported units return `NaN`. To distinguish
+an unsupported alphabetic unit from other malformed input, enable strict unit
+handling with the exported `ParseOptions` type:
+
+```ts
+import { ms, parse, type ParseOptions } from 'ms';
+
+const options: ParseOptions = { strict: true };
+
+parse('2 fortnights', options); // throws RangeError: Unknown unit "fortnights"
+ms('2 fortnights', options);    // throws the same RangeError
+parse('10-.5', options);        // NaN (the number itself is malformed)
+```
+
 ## Installation
 
 You can install this package using a package manager like [npm](https://docs.npmjs.com/cli/v11/commands/npm-install), [yarn](https://yarnpkg.com/cli/add), [pnpm](https://pnpm.io/cli/add), [deno](https://docs.deno.com/runtime/reference/cli/add), or [bun](https://bun.com/docs/cli/add).
