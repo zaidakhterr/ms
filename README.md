@@ -158,6 +158,24 @@ parse('1h'); // 3600000
 format(2000); // "2s"
 ```
 
+#### Strict Unknown Units
+
+By default, malformed strings and unsupported units return `NaN`. Set the
+`strict` parsing option to throw a `RangeError` for an unsupported alphabetic
+unit:
+
+```ts
+import { ms, parse, type ParseOptions, type StringValue } from 'ms';
+
+const options: ParseOptions = { strict: true };
+
+parse('10 fortnights'); // NaN
+parse('10 fortnights', options); // RangeError: Unknown unit "fortnights"
+ms('10 fortnights' as StringValue, options); // RangeError
+
+parse('10-.5hours', options); // NaN (the number itself is malformed)
+```
+
 ### Enhanced Type Safety
 
 If you want strict type checking for the input value, you can use `parseStrict`.
