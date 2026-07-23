@@ -104,6 +104,15 @@ describe('parseStrict(long string)', () => {
     expect(parseStrict('53 milliseconds')).toBe(53);
   });
 
+  it('should convert microseconds to ms', () => {
+    expect(parseStrict('250us')).toBe(0.25);
+    expect(parseStrict('250µs')).toBe(0.25);
+    expect(parseStrict('250μs')).toBe(0.25);
+    expect(parseStrict('250US')).toBe(0.25);
+    expect(parseStrict('1 microsecond')).toBe(0.001);
+    expect(parseStrict('2 MICROSECONDS')).toBe(0.002);
+  });
+
   it('should convert msecs to ms', () => {
     expect(parseStrict('17 msecs')).toBe(17);
   });
