@@ -1,5 +1,5 @@
 import { describe, expect, it } from '@jest/globals';
-import { ms } from './index';
+import { ms, type ParseOptions, parse } from './index';
 
 describe('ms(string)', () => {
   it('should not throw an error', () => {
@@ -55,6 +55,34 @@ describe('ms(string)', () => {
     expect(Number.isNaN(ms('10-.5'))).toBe(true);
     // @ts-expect-error - We expect this to fail.
     expect(Number.isNaN(ms('ms'))).toBe(true);
+  });
+
+  it('should throw for unknown units only in strict mode', () => {
+    expect(Number.isNaN(parse('10 fortnights'))).toBe(true);
+    expect(Number.isNaN(ms('10 fortnights' as never))).toBe(true);
+
+    expect(() => parse('10 fortnights', { strict: true })).toThrow(
+      /Unknown unit "fortnights"/,
+    );
+    expect(() => ms('-.5 Parsecs' as never, { strict: true })).toThrow(
+      /Unknown unit "Parsecs"/,
+    );
+    expect(() => parse('+2 shakes', { strict: true })).toThrow(
+      /Unknown unit "shakes"/,
+    );
+  });
+
+  it('should still return NaN for structurally malformed input in strict mode', () => {
+    expect(Number.isNaN(parse('10-.5', { strict: true }))).toBe(true);
+    expect(Number.isNaN(parse('10-.5hours', { strict: true }))).toBe(true);
+    expect(Number.isNaN(parse('hours', { strict: true }))).toBe(true);
+    expect(Number.isNaN(parse('10 light years', { strict: true }))).toBe(true);
+  });
+
+  it('should accept exported parse options', () => {
+    const options: ParseOptions = { strict: true };
+    expect(parse('1.5H', options)).toBe(5400000);
+    expect(ms('1.5H', options)).toBe(5400000);
   });
 
   it('should be case-insensitive', () => {

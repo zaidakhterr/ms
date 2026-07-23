@@ -31,7 +31,14 @@ export type StringValue =
   | `${number}${UnitAnyCase}`
   | `${number} ${UnitAnyCase}`;
 
-interface Options {
+export interface ParseOptions {
+  /**
+   * Throw a `RangeError` for unsupported alphabetic units. Defaults to `false`.
+   */
+  strict?: boolean;
+}
+
+interface Options extends ParseOptions {
   /**
    * Set to `true` to use verbose formatting. Defaults to `false`.
    */
@@ -52,7 +59,7 @@ export function ms(
   options?: Options,
 ): number | string {
   if (typeof value === 'string') {
-    return parse(value);
+    return parse(value, options);
   } else if (typeof value === 'number') {
     return format(value, options);
   }
@@ -65,10 +72,13 @@ export function ms(
  * Parse the given string and return milliseconds.
  *
  * @param str - A string to parse to milliseconds
+ * @param options - Parsing options
  * @returns The parsed value in milliseconds, or `NaN` if the string can't be
  * parsed
+ * @throws RangeError if `options.strict` is `true` and the string contains an
+ * unsupported alphabetic unit
  */
-export function parse(str: string): number {
+export function parse(str: string, options?: ParseOptions): number {
   if (typeof str !== 'string' || str.length === 0 || str.length > 100) {
     throw new Error(
       `Value provided to ms.parse() must be a string with length between 1 and 99. value=${JSON.stringify(str)}`,
@@ -80,6 +90,15 @@ export function parse(str: string): number {
     );
 
   if (!match?.groups) {
+    if (options?.strict) {
+      const malformedUnitMatch = /^[+-]?\d*\.?\d+ *(?<unit>[a-z]+)$/i.exec(str);
+      const unknownUnit = malformedUnitMatch?.groups?.unit;
+      if (unknownUnit) {
+        throw new RangeError(
+          `Unknown unit "${unknownUnit}" provided to ms.parse(). value=${JSON.stringify(str)}`,
+        );
+      }
+    }
     return NaN;
   }
 
